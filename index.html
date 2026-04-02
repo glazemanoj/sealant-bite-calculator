@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Structural Sealant Bite Calculator — UCW Glass Bonding</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════ HEADER -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-icon">&#9670;</div>
+      <div class="header-text">
+        <h1>Structural Sealant Bite Calculator</h1>
+        <p>UCW Glass Bonding &nbsp;&middot;&nbsp; IS&nbsp;875 Part&nbsp;3 (India / Sri Lanka)</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════ MAIN -->
+  <main class="main-container" id="mainContainer">
+
+    <!-- ─────────────────────────── FORM SECTION -->
+    <section class="form-section" id="formSection">
+
+      <!-- PROJECT INFO -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">01</span>
+          <h2>Project Information</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="projectName">Project Name</label>
+              <input type="text" id="projectName" placeholder="e.g., XYZ Tower – Block A">
+            </div>
+            <div class="form-group">
+              <label for="engineerName">Engineer's Name</label>
+              <input type="text" id="engineerName" placeholder="e.g., Ar. Rajesh Kumar">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="companyName">Company / Organization</label>
+              <input type="text" id="companyName" placeholder="e.g., ABC Facades Pvt. Ltd.">
+            </div>
+            <div class="form-group">
+              <label for="calcDate">Date</label>
+              <input type="date" id="calcDate">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOCATION & WIND -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">02</span>
+          <h2>Location &amp; Wind Data</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="country">Country <span class="req">*</span></label>
+              <select id="country" onchange="onCountryChange()">
+                <option value="">— Select Country —</option>
+                <option value="India">India</option>
+                <option value="Sri Lanka">Sri Lanka</option>
+              </select>
+              <span class="error-msg" id="err-country"></span>
+            </div>
+            <div class="form-group">
+              <label for="city">City <span class="req">*</span></label>
+              <select id="city" disabled onchange="onCityChange()">
+                <option value="">— Select Country First —</option>
+              </select>
+              <span class="error-msg" id="err-city"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="terrainCat">
+              Terrain Category <span class="req">*</span>
+              <span class="tooltip-wrap">
+                <span class="info-btn">&#9432;</span>
+                <span class="tooltip-text">
+                  <strong>Cat I:</strong> Open terrain — coast, sea, flat desert.<br>
+                  <strong>Cat II:</strong> Open terrain with scattered small obstructions — most common for suburbs and outskirts.<br>
+                  <strong>Cat III:</strong> Terrain with numerous obstacles — suburban/industrial areas.<br>
+                  <strong>Cat IV:</strong> Dense city centre with large closely spaced buildings.
+                </span>
+              </span>
+            </label>
+            <select id="terrainCat">
+              <option value="2">Category II – Open terrain, scattered obstructions (most common)</option>
+              <option value="1">Category I – Open coastal / flat desert terrain</option>
+              <option value="3">Category III – Suburban / industrial area</option>
+              <option value="4">Category IV – Dense city centre</option>
+            </select>
+          </div>
+          <div class="info-box" id="windSpeedBox" style="display:none">
+            <span class="info-box-icon">&#127788;</span>
+            <span id="windSpeedText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL DIMENSIONS -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">03</span>
+          <h2>Panel Dimensions</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="panelWidth">Panel Width (m) <span class="req">*</span></label>
+              <input type="number" id="panelWidth" placeholder="e.g., 1.200" min="0.3" max="4.0" step="0.001">
+              <span class="field-hint">Valid range: 0.3 m – 4.0 m</span>
+              <span class="error-msg" id="err-width"></span>
+            </div>
+            <div class="form-group">
+              <label for="panelHeight">Panel Height (m) <span class="req">*</span></label>
+              <input type="number" id="panelHeight" placeholder="e.g., 1.800" min="0.3" max="6.0" step="0.001">
+              <span class="field-hint">Valid range: 0.3 m – 6.0 m</span>
+              <span class="error-msg" id="err-height"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="numFloors">
+              Number of Floors (at installation level) <span class="req">*</span>
+              <span class="tooltip-wrap">
+                <span class="info-btn">&#9432;</span>
+                <span class="tooltip-text">Enter the floor number where the panel is installed. This determines the height above ground (floors &times; 3.5 m), which affects the wind speed factor k2.</span>
+              </span>
+            </label>
+            <input type="number" id="numFloors" placeholder="e.g., 5" min="1" max="80" step="1">
+            <span class="field-hint">Installation height = floors &times; 3.5 m &nbsp;&nbsp;|&nbsp;&nbsp; Valid range: 1 – 80 floors</span>
+            <span class="error-msg" id="err-floors"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GLASS PROPERTIES -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">04</span>
+          <h2>Glass Properties</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="glassThickness">Glass Thickness <span class="req">*</span></label>
+              <select id="glassThickness" onchange="onThicknessChange()">
+                <option value="">— Select Thickness —</option>
+                <option value="6">6 mm</option>
+                <option value="8">8 mm</option>
+                <option value="10">10 mm</option>
+                <option value="12">12 mm (most common)</option>
+                <option value="15">15 mm</option>
+                <option value="19">19 mm</option>
+                <option value="custom">Custom thickness...</option>
+              </select>
+              <span class="error-msg" id="err-thickness"></span>
+            </div>
+            <div class="form-group" id="customThicknessGroup" style="display:none">
+              <label for="customThickness">Custom Thickness (mm)</label>
+              <input type="number" id="customThickness" placeholder="e.g., 25" min="4" max="60" step="0.5">
+              <span class="field-hint">Range: 4 mm – 60 mm</span>
+              <span class="error-msg" id="err-customThickness"></span>
+            </div>
+            <div class="form-group">
+              <label for="glassType">
+                Glass Type <span class="req">*</span>
+                <span class="tooltip-wrap">
+                  <span class="info-btn">&#9432;</span>
+                  <span class="tooltip-text">
+                    <strong>Monolithic:</strong> Single pane of glass.<br>
+                    <strong>Laminated:</strong> Two panes bonded with PVB interlayer — adds ~10% weight.<br>
+                    <strong>IGU (Double):</strong> Two panes with air/gas cavity — adds ~20% total weight.
+                  </span>
+                </span>
+              </label>
+              <select id="glassType">
+                <option value="1.0">Monolithic — single pane</option>
+                <option value="1.1">Laminated — PVB interlayer (+10% weight)</option>
+                <option value="1.2">IGU — Insulated Double Glass (+20% weight)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEALANT SELECTION -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">05</span>
+          <h2>Structural Sealant</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sealantBrand">Sealant Brand <span class="req">*</span></label>
+              <select id="sealantBrand" onchange="onBrandChange()">
+                <option value="">— Select Brand —</option>
+                <option value="Dow (Dowsil)">Dow (Dowsil)</option>
+                <option value="Sika">Sika</option>
+                <option value="H.B. Fuller">H.B. Fuller</option>
+                <option value="GE / Momentive">GE / Momentive</option>
+              </select>
+              <span class="error-msg" id="err-brand"></span>
+            </div>
+            <div class="form-group">
+              <label for="sealantProduct">Product <span class="req">*</span></label>
+              <select id="sealantProduct" disabled onchange="onProductChange()">
+                <option value="">— Select Brand First —</option>
+              </select>
+              <span class="error-msg" id="err-product"></span>
+            </div>
+          </div>
+
+          <!-- Sealant Design Values (auto-filled) -->
+          <div id="sealantPropsRow" class="sealant-props-row" style="display:none">
+            <div class="sealant-prop-box">
+              <div class="sealant-prop-label">Design Tensile Strength (&sigma;<sub>des</sub>)</div>
+              <div class="sealant-prop-value"><span id="sigmaValue">—</span> N/mm²</div>
+              <div class="sealant-prop-note">Allowable tensile stress for wind load</div>
+            </div>
+            <div class="sealant-prop-box">
+              <div class="sealant-prop-label">Design Shear Strength (&tau;<sub>des</sub>)</div>
+              <div class="sealant-prop-value"><span id="tauValue">—</span> N/mm²</div>
+              <div class="sealant-prop-note">Allowable shear stress for dead load</div>
+            </div>
+          </div>
+
+          <!-- Bonding Configuration -->
+          <div class="form-group" style="margin-top:1rem">
+            <label>
+              Bonding Configuration <span class="req">*</span>
+              <span class="tooltip-wrap">
+                <span class="info-btn">&#9432;</span>
+                <span class="tooltip-text">
+                  <strong>4-Sided:</strong> All four edges of the glass are bonded to the frame with sealant. More common and structurally efficient.<br><br>
+                  <strong>2-Sided:</strong> Only the top and bottom horizontal edges are bonded. The vertical edges are not structurally bonded.
+                </span>
+              </span>
+            </label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="bondConfig" value="4" checked>
+                <div class="radio-content">
+                  <strong>4-Sided Bonding</strong>
+                  <small>All 4 edges bonded — recommended for UCW panels</small>
+                </div>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="bondConfig" value="2">
+                <div class="radio-content">
+                  <strong>2-Sided Bonding</strong>
+                  <small>Top &amp; bottom edges only — results in larger bite width</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CALCULATE BUTTON -->
+      <div class="calculate-wrap">
+        <button class="btn-calculate" id="calcBtn" onclick="calculate()">
+          &#9889; &nbsp;Calculate Sealant Bite
+        </button>
+        <div class="validation-summary" id="validationSummary" style="display:none"></div>
+      </div>
+
+    </section><!-- /form-section -->
+
+
+    <!-- ─────────────────────────── RESULTS SECTION -->
+    <section class="results-section" id="resultsSection" style="display:none">
+
+      <div class="results-topbar">
+        <h2 class="results-title">&#10003;&nbsp; Calculation Results</h2>
+        <button class="btn-reset" onclick="resetAll()">&#8592; New Calculation</button>
+      </div>
+
+      <!-- PROJECT SUMMARY -->
+      <div class="result-project-summary" id="resultProjectSummary"></div>
+
+      <!-- ── WIND ANALYSIS ── -->
+      <div class="result-group">
+        <div class="result-group-header">Wind Analysis &nbsp;<span class="code-tag">IS 875 Part 3 &mdash; 2015</span></div>
+        <div class="result-cards-row">
+          <div class="result-card neutral">
+            <div class="rc-label">Basic Wind Speed (V<sub>b</sub>)</div>
+            <div class="rc-value" id="res-Vb">—</div>
+            <div class="rc-unit">m/s</div>
+          </div>
+          <div class="result-card neutral">
+            <div class="rc-label">Height Factor (k<sub>2</sub>)</div>
+            <div class="rc-value" id="res-k2">—</div>
+            <div class="rc-unit">terrain &amp; height</div>
+          </div>
+          <div class="result-card neutral">
+            <div class="rc-label">Design Wind Speed (V<sub>z</sub>)</div>
+            <div class="rc-value" id="res-Vz">—</div>
+            <div class="rc-unit">m/s</div>
+          </div>
+        </div>
+        <div class="result-cards-row">
+          <div class="result-card neutral">
+            <div class="rc-label">Basic Wind Pressure (p<sub>z</sub>)</div>
+            <div class="rc-value" id="res-pz">—</div>
+            <div class="rc-unit">kPa</div>
+          </div>
+          <div class="result-card highlight-blue">
+            <div class="rc-label">Design Wind Pressure (p<sub>design</sub>)</div>
+            <div class="rc-value" id="res-pDesign">—</div>
+            <div class="rc-unit">kPa &nbsp;(incl. pressure coefficients &times;1.8)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DEAD LOAD ── -->
+      <div class="result-group">
+        <div class="result-group-header">Dead Load &mdash; Glass Weight</div>
+        <div class="result-cards-row">
+          <div class="result-card neutral">
+            <div class="rc-label">Glass Mass</div>
+            <div class="rc-value" id="res-glassMass">—</div>
+            <div class="rc-unit">kg</div>
+          </div>
+          <div class="result-card neutral">
+            <div class="rc-label">Glass Weight</div>
+            <div class="rc-value" id="res-glassWeight">—</div>
+            <div class="rc-unit">kN</div>
+          </div>
+          <div class="result-card neutral">
+            <div class="rc-label">Installation Height</div>
+            <div class="rc-value" id="res-height">—</div>
+            <div class="rc-unit">m above ground</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SEALANT BITE RESULTS ── -->
+      <div class="result-group">
+        <div class="result-group-header">Sealant Bite Requirements</div>
+        <div class="result-cards-row">
+          <div class="result-card neutral">
+            <div class="rc-label">Bite Width — Wind Load</div>
+            <div class="rc-value" id="res-bsWind">—</div>
+            <div class="rc-unit">mm (tensile)</div>
+          </div>
+          <div class="result-card neutral">
+            <div class="rc-label">Bite Width — Dead Load</div>
+            <div class="rc-value" id="res-bsDead">—</div>
+            <div class="rc-unit">mm (shear)</div>
+          </div>
+        </div>
+
+        <!-- GOVERNING RESULT -->
+        <div class="result-card governing" id="governingCard">
+          <div class="governing-label">GOVERNING SEALANT BITE WIDTH (b<sub>s</sub>)</div>
+          <div class="governing-value" id="res-governing">— mm</div>
+          <div class="governing-status" id="res-status">—</div>
+        </div>
+
+        <div class="result-cards-row">
+          <div class="result-card neutral">
+            <div class="rc-label">Required Bite Depth (e)</div>
+            <div class="rc-value" id="res-biteDepth">—</div>
+            <div class="rc-unit">mm &nbsp;(sealant joint thickness)</div>
+          </div>
+          <div class="result-card neutral" id="ratioCard">
+            <div class="rc-label">Width&#8239;:&#8239;Depth Ratio</div>
+            <div class="rc-value" id="res-ratio">—</div>
+            <div class="rc-unit" id="res-ratioStatus">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CROSS-SECTION DIAGRAM ── -->
+      <div class="diagram-card">
+        <div class="diagram-card-header">Cross-Section Detail — Structural Sealant Joint</div>
+        <div class="diagram-wrap">
+          <svg id="sealantDiagram" viewBox="0 0 520 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sealant cross-section diagram">
+            <!-- Rendered dynamically -->
+          </svg>
+        </div>
+        <p class="diagram-note">Schematic only — not to scale. All dimensions are calculated values in millimetres.</p>
+      </div>
+
+      <!-- ── INPUT SUMMARY ── -->
+      <div class="input-summary" id="inputSummary"></div>
+
+      <!-- ── PDF BUTTON ── -->
+      <div class="pdf-wrap">
+        <button class="btn-pdf" onclick="downloadPDF()">
+          &#128196;&nbsp; Download PDF Report
+        </button>
+        <p class="pdf-note">Generates a professional PDF with all inputs, intermediate calculations, final results, and the cross-section diagram.</p>
+      </div>
+
+    </section><!-- /results-section -->
+
+  </main><!-- /main-container -->
+
+  <!-- ═══════════════════════════════════════════════════ FOOTER -->
+  <footer class="app-footer">
+    <p>Structural Sealant Bite Calculator &nbsp;&middot;&nbsp; IS 875 Part 3 (2015) &amp; ETAG 002 &nbsp;&middot;&nbsp; For preliminary design only</p>
+    <p class="footer-disclaimer">&#9888; Always confirm results with the sealant manufacturer's technical representative and a licensed structural engineer before construction.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
